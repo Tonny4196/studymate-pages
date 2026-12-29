@@ -19,6 +19,15 @@
     n.hidden = false;
   }
 
+  // 切ったあとの後片づけ。失敗しても・遅くても（待つのは3秒まで）、そのまま先へ進む
+  function cleanUp() {
+    var done = Promise.resolve().then(function () {
+      return A.client().rpc('delete_revoked_ai_access');
+    }).catch(function () { return null; });
+    var limit = new Promise(function (resolve) { window.setTimeout(resolve, 3000); });
+    return Promise.race([done, limit]);
+  }
+
   function row(grant) {
     var client = grant.client || {};
     var name = (client.name ? String(client.name) : '').trim();
@@ -54,6 +63,8 @@
       cancel.disabled = true;
       A.client().auth.oauth.revokeGrant({ clientId: client.id }).then(function (r) {
         if (A.noAnswer(r.error)) throw r.error;
+        return cleanUp();
+      }).then(function () {
         // 切れたかどうかは、サーバーの返事ではなく、一覧を読み直して確かめる
         load({ id: client.id, name: shown });
       }).catch(function () {
