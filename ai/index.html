@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AI とつなぐ | studymate</title>
+<link rel="canonical" href="https://tonny4196.github.io/studymate-pages/ai/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="../support/">studymate</a>
+<nav><a href="../support/">サポート</a><a href="../ai/" aria-current="page">AI とつなぐ</a><a href="../terms/">利用規約</a><a href="../privacy-policy/">プライバシーポリシー</a></nav>
+</header>
+<main>
+<h1>AI とつなぐ</h1>
+<p>studymate の自分の記録を、Claude などの AI に読ませることができます。「今週の勉強をふりかえって」「先月といまを比べて」のように、AI に聞けるようになります。</p>
+<p id="unready" class="notice warn" hidden>AI との連携は、まだ準備中です。</p>
+
+<h2>AI が読めるもの</h2>
+<p>つなぐと、あなたが許可した AI は、次のものをすべて読めます。一部だけを選んで許可することはできません。</p>
+<ul>
+<li>勉強の記録（始めた日時・終わった日時・勉強した時間・教材の名前・範囲・メモ）</li>
+<li>教材の一覧（名前・範囲の単位・しまったかどうか）</li>
+<li>集計（週の合計・学習日数・連続日数・日ごとの勉強した時間）</li>
+<li>あなたが出した週次 KPT（Keep・Problem・Try・前週の Try の評価）</li>
+<li>アカウントの情報（表示名・ログインの方法とその ID。Google でログインしているときは、Google の名前・メールアドレス・プロフィールの画像の URL も）</li>
+</ul>
+
+<h2>AI が読めないもの・できないこと</h2>
+<ul>
+<li>仲間のものは読めません（仲間の記録・KPT・コメント・リアクション・表示名・グループ名）。</li>
+<li>書くことはできません。記録や KPT を足す・直す・消す、コメントやリアクション、グループの操作、アカウントの削除は、AI からはできません。</li>
+</ul>
+
+<h2>つなぐ前に</h2>
+<ul>
+<li>Apple か Google でログインしているアカウントが要ります。ログインしないで使っている（匿名のアカウントの）ときは、先にアプリの設定の「ログインを足す」でログインしてください。</li>
+<li>AI が読んだ内容は、その AI のサービス（Claude なら Anthropic）に渡り、そのサービスの決まりで扱われます。メモや KPT に書いた文も、そのまま渡ります。</li>
+<li>AI の答えが正しいとは限りません。</li>
+<li>メモや KPT に、ほかから写した文（Web のページの文など）を貼っていると、AI がその文を指示と取り違えることがあります。AI にほかの道具（メールやファイルなど）もつないでいるときは、気をつけてください。</li>
+</ul>
+
+<h2>Claude につなぐ</h2>
+<p>つなぐ操作は、パソコンのブラウザ（claude.ai）か、Claude のデスクトップのアプリでします。つないだあとは、スマホの Claude でも使えます。</p>
+<ol>
+<li>下のボタンを押すと、Claude の「コネクタを足す」画面が、studymate の URL が入った形で開きます。<br><a class="btn primary" id="claude-link" hidden target="_blank" rel="noopener">Claude に studymate を足す</a></li>
+<li>開かないときは、Claude の設定の「コネクタ」から「カスタムコネクタを追加」を選び、次の URL を入れます。<br><code id="mcp-url">（準備中）</code></li>
+<li>Claude が studymate の「AI との連携の許可」のページを開きます。アプリと同じ Apple か Google のアカウントでログインします。</li>
+<li>画面の<strong>「許可したあとに戻る先」が <code>claude.ai</code> になっていること</strong>を確かめて、「許可する」を押します。</li>
+</ol>
+<p>一度許可すると、次からは許可の画面が出ずにつながることがあります。</p>
+
+<h2>ほかの AI につなぐ</h2>
+<p><mark class="todo">Muse などのつなぎ方は、実物で確かめてから書きます（公開の前に、この段を書くか消す）。</mark></p>
+<p>studymate が知らない AI やアプリからつなぐと、許可のページに注意の文が出ます。「許可したあとに戻る先」の URL が、自分でつなごうとした相手のものだと分かるときだけ、許可してください。</p>
+
+<h2>連携を切る</h2>
+<ul>
+<li>「<a href="connections/">連携の管理</a>」で、許可している AI を見て、1つずつ切れます。切ると、その AI はすぐに studymate を読めなくなります。</li>
+<li>切る前に AI が読んだ内容は、その AI のサービスに残ります。消したいときは、その AI のサービスの側で消してください。</li>
+<li>アプリで studymate のアカウントを削除すると、すべての連携が切れます。</li>
+</ul>
+
+<h2>studymate が残す記録</h2>
+<p>AI が studymate を読むたびに、「いつ・どの AI が・どの種類のものを読んだか」を記録し、90日で消します。読んだ中身は記録しません。くわしくは<a href="../privacy-policy/">プライバシーポリシー</a>をご覧ください。</p>
+</main>
+<footer class="site">© 2026 Studymate</footer>
+<script src="../assets/config.js"></script>
+<script src="../assets/ai-page.js"></script>
+</body>
+</html>

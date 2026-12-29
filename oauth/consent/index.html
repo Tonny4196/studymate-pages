@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src http://127.0.0.1:54321 https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>AI との連携の許可 | studymate</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="../../support/">studymate</a>
+<nav><a href="../../support/">サポート</a><a href="../../ai/">AI とつなぐ</a><a href="../../terms/">利用規約</a><a href="../../privacy-policy/">プライバシーポリシー</a></nav>
+</header>
+<main>
+<h1>AI との連携の許可</h1>
+
+<section data-view="loading">
+<p>確かめています…</p>
+<noscript><p class="notice warn">このページは JavaScript を使います。JavaScript を有効にして、読み込み直してください。</p></noscript>
+</section>
+
+<section data-view="framed" hidden>
+<p class="notice warn">このページは、ほかのページの中では開けません。ブラウザで直接開いてください。</p>
+</section>
+
+<section data-view="unready" hidden>
+<p>AI との連携は、まだ準備中です。</p>
+</section>
+
+<section data-view="no-request" hidden>
+<p>このページは、AI（Claude など）から studymate につなぐときに開くページです。AI の側でつなぐ操作を始めると、ここに許可の画面が出ます。</p>
+<p><a href="../../ai/">AI とつなぐ（つなぎ方の説明）</a>・<a href="../../ai/connections/">連携の管理（つないだ AI を見る・切る）</a></p>
+</section>
+
+<section data-view="login" hidden>
+<p>AI に記録を読ませるには、studymate のアカウントでログインしてください。</p>
+<p><strong>アプリで使っているのと同じ</strong> Apple か Google のアカウントでログインします。</p>
+<div class="actions">
+<button type="button" class="btn primary" id="login-apple">Apple でサインイン</button>
+<button type="button" class="btn primary" id="login-google">Google でログイン</button>
+</div>
+<p class="notice warn" id="login-error" role="alert" hidden></p>
+<ul class="small">
+<li>アプリをログインしないで使っている（匿名のアカウントの）ときは、AI とつなげません。先にアプリの設定の「ログインを足す」でログインしてください。</li>
+<li>アプリと違うアカウントでログインすると、記録のない別のアカウントになります。</li>
+<li>ここでのログインは、このタブを閉じると消えます。</li>
+</ul>
+<div id="dev-login" class="card" hidden>
+<p><strong>試験用のログイン</strong>（手元の Supabase だけ。公開のページには出ません）</p>
+<form id="dev-login-form">
+<p><label>メールアドレス <input type="email" id="dev-email" value="yuki@example.com" autocomplete="username"></label></p>
+<p><label>パスワード <input type="password" id="dev-password" value="password" autocomplete="current-password"></label></p>
+<div class="actions"><button type="submit" class="btn">メールでログイン</button><button type="button" class="btn" id="dev-anon">匿名でログイン</button></div>
+</form>
+</div>
+</section>
+
+<section data-view="anonymous" hidden>
+<p class="notice warn">いまのログインは、匿名のアカウントです。匿名のアカウントでは、AI とつなげません。</p>
+<p>アプリの設定の「ログインを足す」で、Apple か Google のログインを足してから、そのアカウントでログインし直してください。</p>
+<div class="actions"><button type="button" class="btn primary" data-action="switch-account">ログインし直す</button></div>
+</section>
+
+<section data-view="error" hidden>
+<p class="notice warn" id="error-text" role="alert"></p>
+<p><a href="../../ai/">AI とつなぐ（つなぎ方の説明）</a></p>
+</section>
+
+<section data-view="leaving" hidden>
+<p>AI の画面に戻っています…</p>
+</section>
+
+<section data-view="consent" hidden>
+<p class="lead"><strong id="client-name"></strong> が、あなたの studymate の記録・教材・KPT を<strong>すべて読める</strong>ようになります。</p>
+
+<div class="card">
+<dl class="who">
+<dt>つなぐ相手が名乗っている名前</dt>
+<dd id="client-name-2"></dd>
+<dt>許可したあとに戻る先（読む権利を受け取る場所）</dt>
+<dd><span class="dest" id="dest-host"></span><br><code id="dest-uri"></code></dd>
+</dl>
+<p class="notice ok" id="dest-known" hidden>この戻り先は、studymate が知っている <strong id="dest-known-label"></strong> のものです。</p>
+<div class="notice danger" id="dest-unknown" role="alert" hidden>
+<p><strong>注意：studymate が知らない戻り先です。</strong></p>
+<ul>
+<li>名前は、つなぐ相手が自由に付けられます。「Claude」などと書いてあっても、本物とは限りません。見分ける手がかりは、上の<strong>戻る先の URL</strong> です。</li>
+<li>許可すると、この戻り先の持ち主が、あなたの記録・教材・KPT をすべて読めるようになります。</li>
+<li id="dest-remote">この URL が、自分でつなごうとした AI のものだと分かるときだけ、許可してください。分からなければ「許可しない」を押してください。</li>
+<li id="dest-loopback" hidden>この戻り先は、いま使っているパソコンの中のアプリです。自分でそのアプリからつなぐ操作を始めたときだけ、許可してください。心当たりがなければ「許可しない」を押してください。</li>
+</ul>
+<p><label><input type="checkbox" id="unknown-ack"> 戻る先の URL を確かめました。この相手に許可します。</label></p>
+</div>
+</div>
+
+<h2>読めるようになるもの</h2>
+<ul>
+<li>勉強の記録のすべて（始めた日時・終わった日時・勉強した時間・教材の名前・範囲・メモ）</li>
+<li>教材の一覧（名前・範囲の単位・しまったかどうか）</li>
+<li>集計（週の合計・学習日数・連続日数・日ごとの勉強した時間）</li>
+<li>あなたが出した週次 KPT（Keep・Problem・Try・前週の Try の評価）</li>
+<li>アカウントの情報（表示名・ログインの方法とその ID。Google でログインしているときは、Google の名前・メールアドレス・プロフィールの画像の URL も）</li>
+</ul>
+<p>一部だけを選んで許可することはできません。</p>
+
+<h2>読めないもの・できないこと</h2>
+<ul>
+<li>仲間のもの（仲間の記録・KPT・コメント・リアクション・表示名・グループ名）は読めません。</li>
+<li>書くことはできません（記録や KPT を足す・直す・消す、コメントやリアクション、グループの操作、アカウントの削除）。</li>
+</ul>
+
+<h2>知っておいてほしいこと</h2>
+<ul>
+<li>AI が読んだ内容は、その AI のサービスに渡り、そのサービスの決まりで扱われます。メモや KPT に書いた文も、そのまま渡ります。</li>
+<li>AI の答えが正しいとは限りません。</li>
+<li>連携は、<a href="../../ai/connections/" target="_blank" rel="noopener">連携の管理</a>からいつでも切れます。切る前に AI に渡った内容は、studymate からは消せません。</li>
+<li>自分で AI の画面からつなぐ操作を始めたのでなければ、許可しないでください。</li>
+</ul>
+
+<p class="small">許可するアカウント：<span id="account"></span>（<button type="button" class="link" data-action="switch-account">別のアカウントに替える</button>）</p>
+<p class="notice warn" id="consent-error" role="alert" hidden>通信できませんでした。もう一度押してください。</p>
+<div class="actions">
+<button type="button" class="btn" id="deny">許可しない</button>
+<button type="button" class="btn primary" id="approve" disabled>許可する</button>
+</div>
+</section>
+</main>
+<footer class="site">© 2026 Studymate</footer>
+<script src="../../assets/supabase-js-2.121.0.js"></script>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/ai.js"></script>
+<script src="../../assets/consent.js"></script>
+</body>
+</html>

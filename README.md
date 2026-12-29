@@ -7,6 +7,9 @@
 | サポート（トップもここへ移る） | https://tonny4196.github.io/studymate-pages/support/ | `support/index.html` |
 | 利用規約 | https://tonny4196.github.io/studymate-pages/terms/ | `terms/index.html` |
 | プライバシーポリシー | https://tonny4196.github.io/studymate-pages/privacy-policy/ | `privacy-policy/index.html` |
+| AI とつなぐ（説明） | https://tonny4196.github.io/studymate-pages/ai/ | `ai/index.html` |
+| 連携の管理（つないだ AI を見る・切る） | https://tonny4196.github.io/studymate-pages/ai/connections/ | `ai/connections/index.html` |
+| 同意のページ（AI がつなぐときに開く） | https://tonny4196.github.io/studymate-pages/oauth/consent?authorization_id=… | `oauth/consent/index.html` |
 
 - アプリ（`LegalPage.swift`）は `…/studymate-pages/terms` のように、最後の `/` なしで開く。GitHub Pages は、フォルダの名前の URL を `/` 付きの URL に移す（はず。公開したら下の「公開のしかた」の3で確かめる）。
 - 見た目は `style.css`。端末の明るい・暗い表示に合わせる。
@@ -28,3 +31,37 @@
 
 - HTML を直接直す。文を変えたら「最終更新日」も変える。
 - プライバシーポリシー・利用規約の大事な変更は、アプリの中かサポートのページでお知らせする（それぞれの文に書いてある）。
+
+## AI とつなぐ（STM-0030）
+
+AI（Claude などの MCP クライアント）が studymate につなぐときに、利用者が通るページ。サーバーは studymate-supabase の README「AI とつなぐ」、設計は studymate-docs の `tickets/STM-0030/design.md`。
+
+- 同意のページは、Supabase Auth の OAuth サーバーが「Site URL ＋ `/oauth/consent`?authorization_id=…」で開く。だから、Supabase の Site URL は `https://tonny4196.github.io/studymate-pages`（最後の `/` なし）にする。
+- スクリプトは `assets/`。ビルドはない。
+  - `config.js`：Supabase の URL と公開用のキー、知っている相手の戻り先の一覧。**入れてよいのは公開用の値だけ**（`sb_publishable_…`）。service_role・`sb_secret_…`・クライアントの秘密の値は入れない。
+  - `ai.js`（共通）・`consent.js`（同意）・`connections.js`（連携の管理）・`ai-page.js`（説明）。
+  - `supabase-js-2.121.0.js`：npm の `@supabase/supabase-js@2.121.0` の `dist/umd/supabase.js` をそのまま置いたもの（sha256 `4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782`）。外の CDN から読まない。上げるときは、同じ手順で置き換えて、HTML の `<script>` の名前を変える。
+- どの環境につなぐかは、ページを開いた場所で決まる（`config.js` の `pickEnv`）。`tonny4196.github.io` は本番、`127.0.0.1`・`localhost` は手元（`?env=staging` を付けると staging）。URL の引数で本番の向き先は変えられない。
+- **本番と staging の値は、まだ空**。空のあいだ、ページは「準備中」を出す（main に入っても、つなげない）。本番に出すときに、`config.js` の `production` に URL と公開用のキーを入れる。
+- 同意のページが守ること（設計の要件）：
+  - AI の名前だけでなく、戻り先の URL を大きく見せる。名前は相手が自由に付けられるため。
+  - 戻り先が `config.js` の `KNOWN_CLIENTS` に完全に一致しないときは、注意の文を出し、チェックを入れるまで「許可する」を押せない。
+  - 匿名のアカウントには「許可する」を出さない（許可の中身も読まない）。
+  - ほかのサイトの枠（iframe）の中では動かない。
+  - 相手が付けた名前は、文字として出す（HTML として入れない）。
+- `KNOWN_CLIENTS` に足すのは、実物につないで戻り先を自分の目で確かめたものだけ。
+- ログインは、ブラウザのタブの中（sessionStorage）だけに置く。
+
+### 手元で確かめる
+
+```sh
+# 1. studymate-supabase で supabase start（Site URL は http://127.0.0.1:3000。config.jsonc のまま）
+# 2. このフォルダを 3000 番で出す
+python3 -m http.server 3000 --bind 127.0.0.1
+# 3. studymate-supabase の README「AI とつなぐ › 手元で動かす」の 1 と 3 で、クライアントを登録して許可を始める。
+#    3 の転送先（http://127.0.0.1:3000/oauth/consent?authorization_id=…）をブラウザで開く
+# 4.「試験用のログイン」（手元だけに出る）でログインし、許可する。戻り先の URL に付いた code を、README の 5 でトークンに替える
+# 5. http://127.0.0.1:3000/ai/connections/ で連携を切る
+```
+
+- Apple・Google のボタンは、手元では、Supabase に Web 向けのログインを設定していないと動かない。
