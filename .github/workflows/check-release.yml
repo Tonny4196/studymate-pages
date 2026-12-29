@@ -1,0 +1,21 @@
+# main に入ると、GitHub Pages がそのまま公開する。書きかけのもの・秘密の値・本番でないつなぎ先が残っているあいだは落とす。
+name: check-release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/check-release.mjs
