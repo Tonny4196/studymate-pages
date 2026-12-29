@@ -38,6 +38,7 @@
 
 <section data-view="login" hidden>
 <p>AI に記録を読ませるには、studymate のアカウントでログインしてください。</p>
+<p class="notice warn"><strong>自分で AI の画面からつなぐ操作を始めたのでなければ、ログインしないで、このページを閉じてください。</strong>人から送られたリンクで開いたときも同じです。</p>
 <p><strong>アプリで使っているのと同じ</strong> Apple か Google のアカウントでログインします。</p>
 <div class="actions">
 <button type="button" class="btn primary" id="login-apple">Apple でサインイン</button>
@@ -47,7 +48,7 @@
 <ul class="small">
 <li>アプリをログインしないで使っている（匿名のアカウントの）ときは、AI とつなげません。先にアプリの設定の「ログインを足す」でログインしてください。</li>
 <li>アプリと違うアカウントでログインすると、記録のない別のアカウントになります。</li>
-<li>ここでのログインは、このタブを閉じると消えます。</li>
+<li>ここでのログインは、「許可する」「許可しない」を押したあとか、このタブを閉じたときに消えます。</li>
 </ul>
 <div id="dev-login" class="card" hidden>
 <p><strong>試験用のログイン</strong>（手元の Supabase だけ。公開のページには出ません）</p>
@@ -65,8 +66,40 @@
 <div class="actions"><button type="button" class="btn primary" data-action="switch-account">ログインし直す</button></div>
 </section>
 
+<section data-view="account" hidden>
+<p>次のアカウントの記録を、AI につなぎます。</p>
+<p class="card"><strong id="account"></strong></p>
+<p class="notice warn"><strong>自分で AI の画面からつなぐ操作を始めたのでなければ、続けないで、このページを閉じてください。</strong>人から送られたリンクで開いたときも同じです。</p>
+<ul class="small">
+<li>「続ける」を押すと、つなぐ相手が出ます。そのあとは、アカウントを替えられません（替えるときは、AI の側からやり直します）。</li>
+<li>前に許可した相手で、戻り先が studymate の知っているもの（Claude など）なら、許可の画面は出ずに、そのままつながります。</li>
+</ul>
+<div class="actions">
+<button type="button" class="btn" data-action="switch-account">別のアカウントに替える</button>
+<button type="button" class="btn primary" id="continue">続ける</button>
+</div>
+</section>
+
+<section data-view="stopped" hidden>
+<p class="notice danger" role="alert"><strong>つなぐのを止めました。前に許可した相手が、studymate が知らない戻り先でつなごうとしています。</strong></p>
+<div class="card">
+<dl class="who">
+<dt>戻る先（読む権利を受け取る場所）</dt>
+<dd><span class="dest" id="stopped-label"></span><br><code id="stopped-uri"></code></dd>
+</dl>
+</div>
+<p>この戻り先には、読む権利を渡していません。ただし、前にした許可は、切るまで残っています。</p>
+<ul>
+<li><strong>自分で始めた操作でないとき、戻る先に心当たりがないとき：</strong>だれかが、あなたの記録を読もうとしているのかもしれません。連携の管理で、心当たりのない相手をすべて切ってください。どれか分からなければ、すべて切ってください（自分で使う AI は、あとでつなぎ直せます）。</li>
+<li><strong>自分でつなごうとしたとき：</strong>連携の管理でその相手を切ってから、AI の側から、もう一度つなぎ直してください。許可の画面が出るので、戻る先を確かめて許可できます。</li>
+</ul>
+<div class="actions"><a class="btn primary" href="../../ai/connections/">連携の管理を開く</a></div>
+</section>
+
 <section data-view="error" hidden>
 <p class="notice warn" id="error-text" role="alert"></p>
+<p id="error-connections" hidden><a href="../../ai/connections/">連携の管理</a>で確かめて、許可が残っていたら切ってください。つなぐときは、そのあとで、AI の側からもう一度つなぎ直してください。</p>
+<div class="actions"><button type="button" class="btn primary" id="error-retry" hidden>もう一度試す</button></div>
 <p><a href="../../ai/">AI とつなぐ（つなぎ方の説明）</a></p>
 </section>
 
@@ -75,25 +108,30 @@
 </section>
 
 <section data-view="consent" hidden>
-<p class="lead"><strong id="client-name"></strong> が、あなたの studymate の記録・教材・KPT を<strong>すべて読める</strong>ようになります。</p>
+<p class="lead"><strong><bdi id="client-name"></bdi></strong> が、あなたの studymate の記録・教材・KPT を<strong>すべて読める</strong>ようになります。</p>
 
 <div class="card">
 <dl class="who">
 <dt>つなぐ相手が名乗っている名前</dt>
-<dd id="client-name-2"></dd>
+<dd><bdi id="client-name-2"></bdi></dd>
 <dt>許可したあとに戻る先（読む権利を受け取る場所）</dt>
-<dd><span class="dest" id="dest-host"></span><br><code id="dest-uri"></code></dd>
+<dd><span class="dest" id="dest-label"></span><br><code id="dest-uri"></code></dd>
 </dl>
-<p class="notice ok" id="dest-known" hidden>この戻り先は、studymate が知っている <strong id="dest-known-label"></strong> のものです。</p>
+<div class="notice ok" id="dest-known" hidden>
+<p>この戻り先は、studymate が知っている <strong id="dest-known-label"></strong> のものです。</p>
+<p><strong>それでも、自分で AI の画面からつなぐ操作を始めたのでなければ、許可しないでください。</strong>ほかの人が始めた操作を許可すると、その人があなたの記録を読めるようになるおそれがあります。</p>
+</div>
 <div class="notice danger" id="dest-unknown" role="alert" hidden>
 <p><strong>注意：studymate が知らない戻り先です。</strong></p>
 <ul>
 <li>名前は、つなぐ相手が自由に付けられます。「Claude」などと書いてあっても、本物とは限りません。見分ける手がかりは、上の<strong>戻る先の URL</strong> です。</li>
 <li>許可すると、この戻り先の持ち主が、あなたの記録・教材・KPT をすべて読めるようになります。</li>
-<li id="dest-remote">この URL が、自分でつなごうとした AI のものだと分かるときだけ、許可してください。分からなければ「許可しない」を押してください。</li>
+<li id="dest-web" hidden>「claude.ai.example.com」のように、本物の名前を一部に入れた別のサイトもあります。この URL が、自分でつなごうとした AI のものだと分かるときだけ、許可してください。分からなければ「許可しない」を押してください。</li>
 <li id="dest-loopback" hidden>この戻り先は、いま使っているパソコンの中のアプリです。自分でそのアプリからつなぐ操作を始めたときだけ、許可してください。心当たりがなければ「許可しない」を押してください。</li>
+<li id="dest-app" hidden>この戻り先は、いま使っているパソコンやスマホの中のアプリです。URL の初めの文字は、どのアプリも自由に付けられるので、「claude」などと書いてあっても、本物とは限りません。自分でそのアプリからつなぐ操作を始めたときだけ、許可してください。心当たりがなければ「許可しない」を押してください。</li>
+<li id="dest-unreadable" hidden>この URL は読み取れないので、許可できません。「許可しない」を押してください。</li>
 </ul>
-<p><label><input type="checkbox" id="unknown-ack"> 戻る先の URL を確かめました。この相手に許可します。</label></p>
+<p id="unknown-ack-row"><label><input type="checkbox" id="unknown-ack"> 戻る先の URL を確かめました。この相手に許可します。</label></p>
 </div>
 </div>
 
@@ -103,7 +141,7 @@
 <li>教材の一覧（名前・範囲の単位・しまったかどうか）</li>
 <li>集計（週の合計・学習日数・連続日数・日ごとの勉強した時間）</li>
 <li>あなたが出した週次 KPT（Keep・Problem・Try・前週の Try の評価）</li>
-<li>アカウントの情報（表示名・ログインの方法とその ID。Google でログインしているときは、Google の名前・メールアドレス・プロフィールの画像の URL も）</li>
+<li>アカウントの情報（表示名・利用者の ID・ログインの方法とその ID・アカウントを作った日時・最後にログインした日時。Apple や Google から受け取ったメールアドレス・名前・プロフィールの画像の URL があれば、それも）</li>
 </ul>
 <p>一部だけを選んで許可することはできません。</p>
 
@@ -118,11 +156,12 @@
 <li>AI が読んだ内容は、その AI のサービスに渡り、そのサービスの決まりで扱われます。メモや KPT に書いた文も、そのまま渡ります。</li>
 <li>AI の答えが正しいとは限りません。</li>
 <li>連携は、<a href="../../ai/connections/" target="_blank" rel="noopener">連携の管理</a>からいつでも切れます。切る前に AI に渡った内容は、studymate からは消せません。</li>
-<li>自分で AI の画面からつなぐ操作を始めたのでなければ、許可しないでください。</li>
 </ul>
 
-<p class="small">許可するアカウント：<span id="account"></span>（<button type="button" class="link" data-action="switch-account">別のアカウントに替える</button>）</p>
-<p class="notice warn" id="consent-error" role="alert" hidden>通信できませんでした。もう一度押してください。</p>
+<p class="small">許可するアカウント：<span id="consent-account"></span>（替えるときは、「許可しない」を押して、AI の側からやり直してください）</p>
+<p><strong>自分で AI の画面からつなぐ操作を始めたのでなければ、「許可しない」を押してください。</strong></p>
+<p class="notice warn" id="approve-unanswered" role="alert" hidden>サーバーの返事を受け取れませんでした。電波のよい所で、もう一度押してください。押した「許可する」が届いていて、許可が残っていることもあります。やめるときは、<a href="../../ai/connections/" target="_blank" rel="noopener">連携の管理</a>で確かめて、残っていたら切ってください。</p>
+<p class="notice warn" id="deny-unanswered" role="alert" hidden>サーバーの返事を受け取れませんでした。許可はしていません。もう一度「許可しない」を押すか、このページを閉じてください。</p>
 <div class="actions">
 <button type="button" class="btn" id="deny">許可しない</button>
 <button type="button" class="btn primary" id="approve" disabled>許可する</button>

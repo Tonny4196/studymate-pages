@@ -53,47 +53,49 @@
       sure.disabled = true;
       cancel.disabled = true;
       A.client().auth.oauth.revokeGrant({ clientId: client.id }).then(function (r) {
-        if (r.error) {
-          sure.disabled = false;
-          cancel.disabled = false;
-          note('連携を切れませんでした。もう一度お試しください。（' + r.error.message + '）', 'warn');
-          return;
-        }
-        // 切れたことを、一覧を読み直して確かめる
-        load('「' + shown + '」との連携を切りました。この AI は、もう studymate を読めません。');
+        if (A.noAnswer(r.error)) throw r.error;
+        // 切れたかどうかは、サーバーの返事ではなく、一覧を読み直して確かめる
+        load({ id: client.id, name: shown });
       }).catch(function () {
         sure.disabled = false;
         cancel.disabled = false;
-        note('通信できませんでした。もう一度お試しください。', 'warn');
+        note('サーバーの返事を受け取れませんでした。連携が切れたかどうかは、まだ分かりません。電波のよい所で、もう一度押してください。', 'warn');
       });
     });
     return li;
   }
 
-  function load(message) {
+  // 一覧を読めなかったとき。連携を切った直後なら、切れたかどうかを確かめられていないことも伝える
+  function unread(cut) {
+    A.setText('error-text', (cut ? '「' + cut.name + '」との連携が切れたかどうかを、確かめられませんでした。' : '一覧を読めませんでした。') +
+      '電波のよい所で、このページを読み込み直してください。');
+    A.view('error');
+  }
+
+  // cut：いま切った相手（{ id, name }）。読み直した一覧に残っていないことを確かめて、結果を出す
+  function load(cut) {
     A.currentUser().then(function (cur) {
       var user = cur.user;
       if (!user) { A.view('login'); return; }
       A.setText('account', A.accountLabel(user));
       if (user.is_anonymous) { A.view('anonymous'); return; }
       return A.client().auth.oauth.listGrants().then(function (r) {
-        if (r.error) {
-          A.setText('error-text', '一覧を読めませんでした。時間をおいて、読み込み直してください。（' + r.error.message + '）');
-          A.view('error');
-          return;
-        }
+        if (r.error) { unread(cut); return; }
         var grants = r.data || [];
         var list = $('grants');
         while (list.firstChild) list.removeChild(list.firstChild);
-        for (var i = 0; i < grants.length; i++) list.appendChild(row(grants[i]));
+        var remains = false;
+        for (var i = 0; i < grants.length; i++) {
+          list.appendChild(row(grants[i]));
+          if (cut && grants[i].client && grants[i].client.id === cut.id) remains = true;
+        }
         A.show('empty', grants.length === 0);
-        if (message) note(message, 'ok'); else $('list-note').hidden = true;
+        $('list-note').hidden = true;
+        if (cut && remains) note('「' + cut.name + '」との連携を切れませんでした。もう一度お試しください。', 'warn');
+        else if (cut) note('「' + cut.name + '」との連携を切りました。この AI は、もう studymate を読めません。', 'ok');
         A.view('list');
       });
-    }).catch(function () {
-      A.setText('error-text', '通信できませんでした。電波のよい所で、このページを読み込み直してください。');
-      A.view('error');
-    });
+    }).catch(function () { unread(cut); });
   }
 
   function start() {

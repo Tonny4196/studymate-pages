@@ -5,6 +5,16 @@
 
   var cfg = window.STUDYMATE_CONFIG || { ready: false };
   var client = null;
+  var STORAGE_KEY = 'studymate.web.auth';
+
+  // 通信してよい相手を、この環境の Supabase だけに絞る。
+  // HTML の CSP は、手元・staging・本番のどれでも動くように広い。CSP は、重ねるといちばん狭いものが効く。
+  (function () {
+    var meta = document.createElement('meta');
+    meta.httpEquiv = 'Content-Security-Policy';
+    meta.content = 'connect-src ' + (cfg.ready ? cfg.supabaseUrl : "'none'");
+    document.head.appendChild(meta);
+  })();
 
   function $(id) { return document.getElementById(id); }
 
@@ -40,7 +50,7 @@
         autoRefreshToken: true,
         // ログインは、このタブを閉じるまで。ブラウザに残さない。
         storage: window.sessionStorage,
-        storageKey: 'studymate.web.auth'
+        storageKey: STORAGE_KEY
       }
     });
     return client;
@@ -51,13 +61,18 @@
     return window.location.origin + window.location.pathname;
   }
 
-  // Apple・Google のログインがエラーで戻ってきたときの文（URL の error_description）
-  function loginErrorFromUrl() {
+  // Apple・Google のログインがエラーで戻ってきたか。
+  // URL の中の文（error_description）は、だれでも好きに書けるので、画面に出さない。
+  function loginFailedInUrl() {
     var q = new URLSearchParams(window.location.search);
     var h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    var code = q.get('error') || h.get('error');
-    if (!code) return null;
-    return q.get('error_description') || h.get('error_description') || code;
+    return !!(q.get('error') || h.get('error'));
+  }
+
+  // サーバーの返事を受け取れなかったか（通信が切れた・サーバーの不調・混みあい）。
+  // supabase-js は、通信の失敗も例外ではなく error で返す。このときは、送ったことが届いたかどうかが分からない。
+  function noAnswer(error) {
+    return !!error && (error.name === 'AuthRetryableFetchError' || !error.status || error.status >= 500 || error.status === 429);
   }
 
   function accountLabel(user) {
@@ -109,8 +124,7 @@
     if (apple) apple.addEventListener('click', oauth('apple'));
     if (google) google.addEventListener('click', oauth('google'));
 
-    var fromUrl = loginErrorFromUrl();
-    if (fromUrl) fail('ログインできませんでした。もう一度お試しください。（' + fromUrl + '）');
+    if (loginFailedInUrl()) fail('ログインできませんでした。もう一度お試しください。');
 
     // 試験用のログイン（手元だけ。config.js の devLogin）
     var dev = $('dev-login');
@@ -138,18 +152,25 @@
     }
   }
 
-  // このブラウザのログインだけを消す（アプリや、つないだ AI は切らない）
+  // このブラウザのログインだけを消す（アプリや、つないだ AI は切らない）。
+  // サーバーの返事が遅い・来ないときも、このタブの分は必ず消して、3秒で先へ進む。
   function signOutHere() {
-    var sb = getClient();
-    return sb.auth.signOut({ scope: 'local' }).catch(function () { return null; });
+    var done = getClient().auth.signOut({ scope: 'local' }).catch(function () { return null; });
+    var limit = new Promise(function (resolve) { window.setTimeout(resolve, 3000); });
+    return Promise.race([done, limit]).then(function () {
+      try { window.sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* なにもしない */ }
+    });
   }
 
   // 今のログインを、サーバーに聞いて確かめる。{ user } か { user: null } を返す。
+  // 返事を受け取れなかったときは、ログインを消さずに例外にする（呼んだ側が「通信できませんでした」を出す）。
   function currentUser() {
     var sb = getClient();
     return sb.auth.getSession().then(function (s) {
+      if (noAnswer(s.error)) throw s.error;
       if (s.error || !s.data.session) return { user: null };
       return sb.auth.getUser().then(function (u) {
+        if (noAnswer(u.error)) throw u.error;
         if (u.error || !u.data.user) return signOutHere().then(function () { return { user: null }; });
         return { user: u.data.user };
       });
@@ -174,6 +195,7 @@
     wireLogin: wireLogin,
     signOutHere: signOutHere,
     currentUser: currentUser,
+    noAnswer: noAnswer,
     accountLabel: accountLabel,
     formatDate: formatDate
   };
