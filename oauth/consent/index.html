@@ -20,11 +20,16 @@
 
 <section data-view="loading">
 <p>確かめています…</p>
+<p class="small muted">しばらく変わらないときは、電波のよい所で、このページを読み込み直してください。</p>
 <noscript><p class="notice warn">このページは JavaScript を使います。JavaScript を有効にして、読み込み直してください。</p></noscript>
 </section>
 
 <section data-view="framed" hidden>
 <p class="notice warn">このページは、ほかのページの中では開けません。ブラウザで直接開いてください。</p>
+</section>
+
+<section data-view="broken" hidden>
+<p class="notice warn">このページに要るファイルを読み込めませんでした。電波のよい所で、このページを読み込み直してください。</p>
 </section>
 
 <section data-view="unready" hidden>
@@ -48,7 +53,7 @@
 <ul class="small">
 <li>アプリをログインしないで使っている（匿名のアカウントの）ときは、AI とつなげません。先にアプリの設定の「ログインを足す」でログインしてください。</li>
 <li>アプリと違うアカウントでログインすると、記録のない別のアカウントになります。</li>
-<li>ここでのログインは、「許可する」「許可しない」を押したあとか、このタブを閉じたときに消えます。</li>
+<li>ここでのログインは、許可か拒否が済んで AI の画面に戻るときか、このタブを閉じたときに消えます。</li>
 </ul>
 <div id="dev-login" class="card" hidden>
 <p><strong>試験用のログイン</strong>（手元の Supabase だけ。公開のページには出ません）</p>

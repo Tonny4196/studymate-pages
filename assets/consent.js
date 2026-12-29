@@ -9,6 +9,7 @@
   var currentUser = null;
   var details = null;
   var approveUnanswered = false; // 「許可する」を送ったのに、返事を受け取れなかったことがある
+  var sending = false; // 許可・拒否を送って、返事を待っている
 
   function readAuthorizationId() {
     var fromUrl = new URLSearchParams(window.location.search).get('authorization_id');
@@ -72,9 +73,11 @@
     A.view('error');
   }
 
-  function busy(on) {
-    $('approve').disabled = on || !canApprove();
-    $('deny').disabled = on;
+  // 返事を待つあいだは、チェックも含めて、何も押せないようにする（二重に送ると、画面の文と実際の許可が食い違う）
+  function updateButtons() {
+    $('approve').disabled = sending || !canApprove();
+    $('deny').disabled = sending;
+    $('unknown-ack').disabled = sending;
   }
 
   function canApprove() {
@@ -101,8 +104,10 @@
   }
 
   function decide(approve) {
+    if (sending) return;
     var sb = A.client();
-    busy(true);
+    sending = true;
+    updateButtons();
     A.show('approve-unanswered', false);
     A.show('deny-unanswered', false);
 
@@ -110,7 +115,8 @@
       if (approve) approveUnanswered = true;
       A.show('approve-unanswered', approveUnanswered);
       A.show('deny-unanswered', !approveUnanswered);
-      busy(false);
+      sending = false;
+      updateButtons();
     }
 
     var call = approve
@@ -120,8 +126,8 @@
       if (A.noAnswer(r.error)) { unanswered(); return; }
       if (r.error || !r.data || !r.data.redirect_url) {
         forget();
-        if (approveUnanswered) {
-          fail('前に押した「許可する」が届いていて、許可が残っているかもしれません。', { connections: true });
+        if (approve || approveUnanswered) {
+          fail('送れませんでした。ログインか許可の期限が切れたか、もう使われています。押した「許可する」が届いていて、許可が残っているかもしれません。', { connections: true });
         } else {
           fail('送れませんでした。ログインか許可の期限が切れたか、もう使われています。AI の側から、もう一度つなぎ直してください。');
         }
@@ -129,7 +135,7 @@
       }
       if (!sameDestination(r.data.redirect_url, details.redirect_uri)) {
         forget();
-        fail('サーバーが返した行き先が、画面に出した戻り先と違ったので、止めました。', { connections: approve });
+        fail('サーバーが返した行き先が、画面に出した戻り先と違ったので、止めました。', { connections: approve || approveUnanswered });
         return;
       }
       leave(r.data.redirect_url);
@@ -158,7 +164,7 @@
     A.show('unknown-ack-row', dest.kind !== 'unreadable');
 
     $('unknown-ack').checked = false;
-    busy(false);
+    updateButtons();
     A.view('consent');
   }
 
@@ -185,7 +191,8 @@
       if (A.noAnswer(r.error)) throw r.error;
       if (r.error || !r.data) {
         forget();
-        fail('この許可は、期限が切れたか、もう使われたか、ほかのアカウントで開かれています。AI の側から、もう一度つなぎ直してください。');
+        // 「許可する」の返事が落ちたあとに読み込み直したときも、ここに来る
+        fail('この許可は、期限が切れたか、もう使われたか、ほかのアカウントで開かれています。前に「許可する」を押していたら、許可が残っているかもしれません。', { connections: true });
         return;
       }
       if (r.data.redirect_url) {
@@ -206,7 +213,7 @@
     A.currentUser().then(function (cur) {
       currentUser = cur.user;
       if (!currentUser) {
-        A.view('login');
+        A.showLogin();
         return;
       }
       // 匿名のアカウントには、許可のボタンを出さない。許可の中身も読まない
@@ -231,7 +238,7 @@
     A.wireLogin(load);
     $('continue').addEventListener('click', readDetails);
     $('error-retry').addEventListener('click', function () { window.location.reload(); });
-    $('unknown-ack').addEventListener('change', function () { busy(false); });
+    $('unknown-ack').addEventListener('change', updateButtons);
     $('approve').addEventListener('click', function () { if (canApprove()) decide(true); });
     $('deny').addEventListener('click', function () { decide(false); });
 

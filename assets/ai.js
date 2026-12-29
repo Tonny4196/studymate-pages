@@ -61,12 +61,19 @@
     return window.location.origin + window.location.pathname;
   }
 
-  // Apple・Google のログインがエラーで戻ってきたか。
+  // ログインの画面を出す。Apple・Google のログインから戻ってきたのにログインできていないときは、そのことを伝える。
   // URL の中の文（error_description）は、だれでも好きに書けるので、画面に出さない。
-  function loginFailedInUrl() {
+  function showLogin() {
     var q = new URLSearchParams(window.location.search);
     var h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    return !!(q.get('error') || h.get('error'));
+    var text = '';
+    if (q.get('error') || h.get('error')) text = 'ログインできませんでした。もう一度お試しください。';
+    // supabase-js は、ログインが済むと URL の code を消す。残っているのは、引き換えの通信が落ちたとき。
+    // このとき supabase-js はログインの控えも消すので、読み込み直しても戻れない
+    else if (q.get('code')) text = 'ログインを終えられませんでした。電波のよい所で、もう一度ログインしてください。';
+    setText('login-error', text);
+    show('login-error', !!text);
+    view('login');
   }
 
   // サーバーの返事を受け取れなかったか（通信が切れた・サーバーの不調・混みあい）。
@@ -124,8 +131,6 @@
     if (apple) apple.addEventListener('click', oauth('apple'));
     if (google) google.addEventListener('click', oauth('google'));
 
-    if (loginFailedInUrl()) fail('ログインできませんでした。もう一度お試しください。');
-
     // 試験用のログイン（手元だけ。config.js の devLogin）
     var dev = $('dev-login');
     if (dev && cfg.devLogin) {
@@ -180,7 +185,9 @@
   // はじめの確かめ。動かせないときは、その画面を出して false を返す。
   function boot() {
     if (framed()) { view('framed'); return false; }
-    if (!cfg.ready || !window.supabase) { view('unready'); return false; }
+    // 設定か supabase-js のファイルを読めなかった（通信が落ちた）ときは、「準備中」と言わない
+    if (!window.STUDYMATE_CONFIG || !window.supabase) { view('broken'); return false; }
+    if (!cfg.ready) { view('unready'); return false; }
     return true;
   }
 
@@ -193,6 +200,7 @@
     boot: boot,
     client: getClient,
     wireLogin: wireLogin,
+    showLogin: showLogin,
     signOutHere: signOutHere,
     currentUser: currentUser,
     noAnswer: noAnswer,

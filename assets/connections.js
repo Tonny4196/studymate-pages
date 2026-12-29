@@ -76,7 +76,7 @@
   function load(cut) {
     A.currentUser().then(function (cur) {
       var user = cur.user;
-      if (!user) { A.view('login'); return; }
+      if (!user) { A.showLogin(); return; }
       A.setText('account', A.accountLabel(user));
       if (user.is_anonymous) { A.view('anonymous'); return; }
       return A.client().auth.oauth.listGrants().then(function (r) {
@@ -92,7 +92,7 @@
         A.show('empty', grants.length === 0);
         $('list-note').hidden = true;
         if (cut && remains) note('「' + cut.name + '」との連携を切れませんでした。もう一度お試しください。', 'warn');
-        else if (cut) note('「' + cut.name + '」との連携を切りました。この AI は、もう studymate を読めません。', 'ok');
+        else if (cut) note('「' + cut.name + '」との連携を切りました。この AI は、もう学習の記録を読めません。', 'ok');
         A.view('list');
       });
     }).catch(function () { unread(cut); });
